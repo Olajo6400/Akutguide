@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Akutguide Södra Cell</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#1B2A4A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Akutguide">
+<style>
+  /* Layout: card grid home -> single-column stepped checklist detail views, hash-routed,
+     large tap targets and high-contrast color coding for one-handed use under stress. */
+  :root{
+    --bg:#F3F5F8; --surface:#FFFFFF; --surface-2:#ECEFF4; --border:#D7DCE4;
+    --fg:#171B22; --muted:#5A6472;
+    --navy:#1B2A4A; --navy-ink:#13203A;
+    --red:#C1272D; --red-ink:#8F1C21;
+    --teal:#1F6B72; --teal-ink:#164F55;
+    --gold:#9A6B12; --gold-bg:#FBF0D9; --gold-ink:#7A5610;
+    --danger-bg:#FDEBEC; --danger-border:#F2B9BC;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#11151C; --surface:#1A2029; --surface-2:#212834; --border:#323B49;
+      --fg:#EDEFF3; --muted:#9AA5B4;
+      --navy:#4A6FB0; --navy-ink:#AFC2E4;
+      --red:#E35A5F; --red-ink:#F3B0B2;
+      --teal:#4FB0B8; --teal-ink:#A9E0E3;
+      --gold:#D9A53C; --gold-bg:#2E2510; --gold-ink:#E7C372;
+      --danger-bg:#331417; --danger-border:#5C2429;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#11151C; --surface:#1A2029; --surface-2:#212834; --border:#323B49;
+    --fg:#EDEFF3; --muted:#9AA5B4;
+    --navy:#4A6FB0; --navy-ink:#AFC2E4;
+    --red:#E35A5F; --red-ink:#F3B0B2;
+    --teal:#4FB0B8; --teal-ink:#A9E0E3;
+    --gold:#D9A53C; --gold-bg:#2E2510; --gold-ink:#E7C372;
+    --danger-bg:#331417; --danger-border:#5C2429;
+    color-scheme: dark;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    background:var(--bg); color:var(--fg);
+    font-family: Calibri, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height:1.45;
+  }
+  h1,h2,h3,.disp{
+    font-family: Cambria, Georgia, "Times New Roman", serif;
+    text-wrap: balance;
+  }
+  .wrap{
+    max-width:720px; margin:0 auto;
+    padding-left: max(16px, env(safe-area-inset-left,0px));
+    padding-right: max(16px, env(safe-area-inset-right,0px));
+  }
+  img{max-width:100%;}
+  [hidden]{display:none!important;}
+  a{color:inherit;}
+  button{font:inherit;}
+
+  /* Always-on safety strip */
+  .safety-strip{
+    position: sticky; top: env(safe-area-inset-top,0px); z-index: 20;
+    background: var(--red); color:#fff;
+    padding-block: .55rem;
+  }
+  body::before{
+    content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px);
+    z-index:19; background:var(--red);
+  }
+  .safety-strip .wrap{
+    display:flex; align-items:center; gap:.6rem; justify-content:center;
+    font-weight:700; letter-spacing:.02em; font-size:.95rem; text-align:center;
+  }
+  .safety-strip svg{flex:0 0 auto; width:1.1rem; height:1.1rem;}
+
+  /* Header / home hero */
+  .hero{padding-block: 1.4rem .6rem;}
+  .eyebrow{
+    text-transform:uppercase; letter-spacing:.08em; font-size:.78rem;
+    color:var(--muted); font-weight:600; margin:0 0 .3rem;
+  }
+  h1.title{font-size:1.9rem; margin:0 0 .35rem; color:var(--navy-ink, var(--navy));}
+  .lede{color:var(--muted); margin:0; font-size:.98rem; max-width:52ch;}
+
+  .grid{
+    display:grid; gap:.9rem;
+    grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
+    padding-block: 1rem 1.4rem;
+  }
+  .card{
+    display:flex; align-items:center; gap:.9rem; text-align:left;
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:1rem 1.1rem; cursor:pointer; width:100%;
+    min-height:84px;
+  }
+  .card:active{transform: scale(.99);}
+  .card .ic{
+    flex:0 0 auto; width:52px; height:52px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff;
+  }
+  .card .ic svg{width:28px; height:28px;}
+  .card .tx h3{margin:0 0 .15rem; font-size:1.18rem;}
+  .card .tx p{margin:0; color:var(--muted); font-size:.88rem;}
+  .card.c-red .ic{background:var(--red);}
+  .card.c-teal .ic{background:var(--teal);}
+  .card.c-navy .ic{background:var(--navy);}
+  .card.c-gold .ic{background:var(--gold);}
+
+  details.note{
+    margin-bottom:1.6rem; border:1px solid var(--border); border-radius:12px;
+    background:var(--surface); padding:.8rem 1rem;
+  }
+  details.note summary{cursor:pointer; font-weight:600; color:var(--muted); font-size:.9rem;}
+  details.note p{font-size:.88rem; color:var(--muted); margin:.6rem 0 0;}
+
+  /* Detail view */
+  .backbar{padding-block:.8rem .2rem;}
+  .back{
+    display:inline-flex; align-items:center; gap:.4rem;
+    background:none; border:none; color:var(--muted); font-size:.95rem;
+    padding:.3rem 0; cursor:pointer;
+  }
+  .back svg{width:1.1rem; height:1.1rem;}
+
+  .section-head{
+    display:flex; align-items:center; gap:.9rem;
+    border-radius:16px; padding:1rem 1.1rem; color:#fff; margin:.4rem 0 1.1rem;
+  }
+  .section-head .ic{
+    flex:0 0 auto; width:48px; height:48px; border-radius:12px;
+    background:rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center;
+  }
+  .section-head .ic svg{width:26px; height:26px;}
+  .section-head h2{margin:0 0 .15rem; font-size:1.4rem; color:#fff;}
+  .section-head .sub{margin:0; font-size:.88rem; opacity:.92;}
+  .sh-red{background:var(--red);}
+  .sh-teal{background:var(--teal);}
+  .sh-navy{background:var(--navy);}
+  .sh-gold{background:var(--gold-ink);}
+
+  .block{margin-bottom:1.5rem;}
+  .block h3{font-size:1.05rem; margin:0 0 .5rem; color:var(--navy-ink,var(--navy));}
+  ol.steps{margin:0; padding-left:0; list-style:none; counter-reset:step;}
+  ol.steps li{
+    counter-increment:step; display:flex; gap:.75rem; padding:.55rem 0;
+    border-bottom:1px solid var(--border); font-size:1.02rem;
+  }
+  ol.steps li:last-child{border-bottom:none;}
+  ol.steps li::before{
+    content: counter(step); flex:0 0 auto; width:1.9rem; height:1.9rem;
+    border-radius:50%; background:var(--surface-2); color:var(--fg);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:.92rem; border:1px solid var(--border);
+  }
+  ul.plain{margin:0; padding-left:1.2rem;}
+  ul.plain li{padding:.2rem 0; font-size:.98rem;}
+
+  .callout{
+    border-radius:12px; padding:.9rem 1rem; margin:.9rem 0;
+    font-size:.95rem; border:1px solid var(--border); background:var(--surface);
+  }
+  .callout.warn{background:var(--danger-bg); border-color:var(--danger-border);}
+  .callout.info{background:var(--gold-bg); border-color:var(--gold); color:var(--fg);}
+  .callout b{display:block; margin-bottom:.2rem;}
+
+  .chem-arm{margin:.8rem 0 .3rem;}
+  .chem-arm svg{display:block; width:100%; height:auto; max-width:360px; margin:0 auto;}
+  .chem-legend{list-style:none; margin:.7rem 0 0; padding:0; display:grid; gap:.45rem;}
+  .chem-legend li{display:flex; align-items:flex-start; gap:.55rem; font-size:.92rem;}
+  .chem-legend .dot{flex:0 0 auto; width:14px; height:14px; border-radius:50%; margin-top:.15rem;}
+
+  .mini123{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; margin:.3rem 0 1.3rem;
+  }
+  .mini123 .m{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:.6rem .5rem; text-align:center;
+  }
+  .mini123 .m .n{font-family:Cambria,Georgia,serif; font-weight:700; font-size:1.3rem; color:var(--red-ink,var(--red));}
+  .mini123 .m .t{font-size:.78rem; color:var(--muted); margin-top:.1rem;}
+
+  footer.page{color:var(--muted); font-size:.82rem; padding-block:1rem 2rem; text-align:center;}
+</style>
+</head>
+<body>
+
+
+<div class="safety-strip">
+  <div class="wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Z"/><circle cx="12" cy="9" r="2.3"/></svg>
+    <span>Osäker situation? Säkra platsen och ring 112 först</span>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <!-- HOME -->
+  <section id="view-home">
+    <div class="hero">
+      <p class="eyebrow">Södra Cell Mörrum · Akutsjukvårdare</p>
+      <h1 class="title">Akutguide</h1>
+      <p class="lede">Öppna rätt kort direkt när något händer. Stegen gäller tills ambulans eller vårdpersonal tar över.</p>
+    </div>
+
+    <div class="grid">
+      <button class="card c-red" onclick="go('blodning')">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.5s6.5 7.3 6.5 12a6.5 6.5 0 0 1-13 0c0-4.7 6.5-12 6.5-12Z"/></svg></span>
+        <span class="tx"><h3>Katastrofblödning</h3><p>Direkt tryck, sårpackning, tourniquet</p></span>
+      </button>
+      <button class="card c-teal" onclick="go('luftvag')">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3c-2 0-3 2-3 5v6c0 2.5-2 3.5-2 3.5S3 21 6 21c2.2 0 3-1.8 3-4v-3M15 3c2 0 3 2 3 5v6c0 2.5 2 3.5 2 3.5S21 21 18 21c-2.2 0-3-1.8-3-4v-3M9 8h6"/></svg></span>
+        <span class="tx"><h3>Luftväg &amp; andning</h3><p>Pocketmask, fri luftväg, luftvägsstopp</p></span>
+      </button>
+      <button class="card c-navy" onclick="go('hlr')">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l2-5 3 10 2-7 2 2h5"/></svg></span>
+        <span class="tx"><h3>HLR &amp; AED</h3><p>Hjärtstopp, kompressioner, elektroder</p></span>
+      </button>
+      <button class="card c-gold" onclick="go('kemi')">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+        <span class="tx"><h3>Kemisk exponering</h3><p>Klordioxid, svaveldioxid, svavelväte</p></span>
+      </button>
+    </div>
+
+    <details class="note">
+      <summary>Om innehållet</summary>
+      <p>Guiden följer samma fyra ämnen som ert laminerade aktionskort från utbildningen (30 sep 2026) och är skriven utifrån det materialet. Jämför gärna med det fysiska kortet i akutväskan om ni har kvar det, och hör av er till Ola om något behöver justeras.</p>
+    </details>
+  </section>
+
+  <!-- BLODNING -->
+  <section id="view-blodning" hidden>
+    <div class="backbar"><button class="back" onclick="go('')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>Till start</button></div>
+    <div class="section-head sh-red">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2.5s6.5 7.3 6.5 12a6.5 6.5 0 0 1-13 0c0-4.7 6.5-12 6.5-12Z"/></svg></span>
+      <div><h2>Katastrofblödning</h2><p class="sub">Tourniquet &amp; sårpackning</p></div>
+    </div>
+
+    <div class="block">
+      <h3>1-2-3 Aktion</h3>
+      <div class="mini123">
+        <div class="m"><div class="n">1</div><div class="t">Kontrollera<br>miljö &amp; person</div></div>
+        <div class="m"><div class="n">2</div><div class="t">Larma 112<br>hämta utrustning</div></div>
+        <div class="m"><div class="n">3</div><div class="t">Omhänderta<br>den drabbade</div></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Känn igen livshotande blödning</h3>
+      <ul class="plain">
+        <li>Pulserande eller rinnande blödning som inte avtar</li>
+        <li>Blodpöl på golvet, genomblödda kläder</li>
+        <li>Förlorad kroppsdel (arm, ben, fingrar, tår)</li>
+        <li>Chocktecken: blek, kallsvettig/klibbig hud, snabb puls, oro eller sjunkande medvetande</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h3>Eskalerande blödningskontroll</h3>
+      <ol class="steps">
+        <li>Direkt tryck – tryck så hårt du kan rakt på blödningskällan. Släpp inte förrän hjälp tar över.</li>
+        <li>Sårpackning – vid djupt sår i ljumske, armhåla eller hals: packa sårhålan hårt med förband och håll fortsatt tryck. Packa aldrig sår i mage, rygg eller bröstkorg.</li>
+        <li>Tryckförband – när du behöver fria händer för annat.</li>
+        <li>Tourniquet – när blödning på arm eller ben inte går att få stopp på.</li>
+      </ol>
+    </div>
+
+    <div class="block">
+      <h3>Tourniquet, steg för steg</h3>
+      <ol class="steps">
+        <li>Placera en handsbredd (ca 5–7 cm) ovanför skadan, aldrig direkt över såret och aldrig över en led.</li>
+        <li>Dra åt ordentligt tills blödningen helt upphör, inte bara minskar.</li>
+        <li>Skriv klockslaget för applicering på tourniqueten.</li>
+        <li>Stoppar det inte: dra åt mer, eller lägg en andra tourniquet direkt ovanför den första. Låt båda sitta kvar.</li>
+      </ol>
+      <div class="callout warn">
+        <b>Ta aldrig bort en tourniquet själv.</b>
+        Det är sjukvårdspersonal som bedömer om och när den kan tas av.
+      </div>
+      <div class="callout warn">
+        <b>Används aldrig på hals, bröstkorg, buk eller rygg.</b>
+        Där gäller direkt tryck och sårpackning istället.
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Medan ni väntar på ambulans</h3>
+      <ul class="plain">
+        <li>Förebygg nedkylning – torra kläder, täck med filt</li>
+        <li>Fortsätt övervaka chocktecken och medvetandegrad</li>
+        <li>Lämna en kort lägesbild till ambulansen när den anländer</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- LUFTVÄG -->
+  <section id="view-luftvag" hidden>
+    <div class="backbar"><button class="back" onclick="go('')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>Till start</button></div>
+    <div class="section-head sh-teal">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M9 3c-2 0-3 2-3 5v6c0 2.5-2 3.5-2 3.5S3 21 6 21c2.2 0 3-1.8 3-4v-3M15 3c2 0 3 2 3 5v6c0 2.5 2 3.5 2 3.5S21 21 18 21c-2.2 0-3-1.8-3-4v-3M9 8h6"/></svg></span>
+      <div><h2>Luftväg &amp; andning</h2><p class="sub">Ni har pocketmask – ingen svalgtub eller mask-blåsa</p></div>
+    </div>
+
+    <div class="block">
+      <h3>A – Fri luftväg</h3>
+      <ol class="steps">
+        <li>Kontrollera medvetande och andning.</li>
+        <li>Öppna luftvägen manuellt: haklyft eller käkvinkellyft.</li>
+        <li>Andas personen normalt men är medvetslös: lägg i stabilt sidoläge.</li>
+      </ol>
+    </div>
+
+    <div class="block">
+      <h3>B – Andning med pocketmask</h3>
+      <ol class="steps">
+        <li>E-C-grepp: tumme och pekfinger formar ett C runt masken och trycker den tätt mot ansiktet, återstående tre fingrar formar ett E och lyfter käken upp i masken.</li>
+        <li>Blås in lugnt tills bröstkorgen synligt höjs, ca 1 sekund per inblåsning.</li>
+        <li>Andas personen själv men otillräckligt: stötta i patientens egen takt.</li>
+      </ol>
+      <div class="callout info">
+        <b>Ingen mask-blåsa, ingen svalgtub/nästub</b>
+        Håll luftvägen fri manuellt och ventilera med pocketmask tills avancerad hjälp är på plats.
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Luftvägsstopp</h3>
+      <ol class="steps">
+        <li>Effektiv hosta: uppmuntra personen att fortsätta hosta.</li>
+        <li>Ineffektiv hosta eller kan inte prata: 5 ryggslag, därefter 5 bukstötar. Växla tills föremålet kommer upp.</li>
+        <li>Medvetslös: lägg ner personen, larma 112, starta HLR.</li>
+      </ol>
+      <div class="callout warn">
+        <b>Barn under 1 år: inga bukstötar.</b>
+        Använd bröststötar istället för bukstötar.
+      </div>
+    </div>
+  </section>
+
+  <!-- HLR -->
+  <section id="view-hlr" hidden>
+    <div class="backbar"><button class="back" onclick="go('')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>Till start</button></div>
+    <div class="section-head sh-navy">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 12h4l2-5 3 10 2-7 2 2h5"/></svg></span>
+      <div><h2>HLR &amp; AED</h2><p class="sub">Vuxen, plötsligt hjärtstopp</p></div>
+    </div>
+
+    <div class="block">
+      <ol class="steps">
+        <li>Bedöm medvetande och andning. Ingen andning, eller enstaka gaspningar: behandla som hjärtstopp.</li>
+        <li>Larma 112 direkt, aktivera högtalarfunktionen. Hämta AED.</li>
+        <li>Starta kompressioner: 100–120/min, 5–6 cm djup, mitt på bröstkorgen. Låt bröstkorgen återfjädra helt mellan varje kompression.</li>
+        <li>30 kompressioner, 2 inblåsningar med pocketmask. Upprepa.</li>
+        <li>Koppla AED så fort den finns på plats och följ röstinstruktionerna.</li>
+      </ol>
+      <div class="callout warn">
+        <b>Vid analys och chock: ingen rör patienten.</b>
+        Säkerställ att alla släpper innan AED analyserar eller ger chock.
+      </div>
+      <div class="callout info">
+        <b>Nytt 2026: elektrodplacering</b>
+        Den vänstra (laterala) elektroden sitter högre än tidigare – ca 2–3 cm under armhålan, inte som förr cirka en handsbredd längre ner på bröstkorgens sida.
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Fortsätt tills</h3>
+      <ul class="plain">
+        <li>AED säger att ni ska avbryta eller patienten visar tydliga livstecken</li>
+        <li>Professionell sjukvårdspersonal tar över</li>
+        <li>Ni blir för uttröttade att hålla kvaliteten – byt kompressör ofta, var 2:a minut</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- KEMI -->
+  <section id="view-kemi" hidden>
+    <div class="backbar"><button class="back" onclick="go('')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>Till start</button></div>
+    <div class="section-head sh-gold">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+      <div><h2>Kemisk exponering</h2><p class="sub">Klordioxid · Svaveldioxid · Svavelväte</p></div>
+    </div>
+
+    <div class="block">
+      <div class="callout warn">
+        <b>Säkerhet först. Gå aldrig in oskyddad.</b>
+        Använd rätt skyddsutrustning för ämnet innan ni närmar er en skadad kollega.
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Klordioxid &amp; svaveldioxid</h3>
+      <p style="margin:.2rem 0 0;">Retar luftvägar och ögon: hosta, andnöd, sveda. Flytta personen till frisk luft så snart det är säkert och ge andningsstöd vid behov.</p>
+    </div>
+
+    <div class="block">
+      <h3>Svavelväte (H₂S)</h3>
+      <ol class="steps">
+        <li>Luktar ruttna ägg vid låga halter.</li>
+        <li>Vid höga halter förlamas luktsinnet. Att det inte luktar betyder inte att det är säkert.</li>
+        <li>Kan ge medvetslöshet och andningsstopp på sekunder.</li>
+      </ol>
+      <div class="callout warn">
+        <b>Gå aldrig in för att rädda en kollega utan andningsskydd.</b>
+        Larma och vänta på personal med rätt utrustning.
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Fördröjt lungödem – 24–48 timmar</h3>
+      <p style="margin:.2rem 0 0;">Symtom kan komma först 24–48 timmar efter exponering för retande gaser, även om personen till en början verkar opåverkad. Alla exponerade ska bedömas av vård, inte bara de med symtom direkt.</p>
+    </div>
+
+    <div class="block">
+      <h3>Hudexponering – torrsanering före spolning</h3>
+      <p style="margin:.2rem 0 .6rem;">Vid tjock vätska, pulver eller olja på huden (t.ex. lut, svavelsyra eller andra processkemikalier): badda/torka bort det mesta <b>innan</b> ni spolar. Att bara spola med vatten river inte alltid bort fettlösliga eller trögflytande ämnen – det kan till och med sprida dem över en större yta.</p>
+      <ol class="steps">
+        <li>Av med kläder direkt. Indränkta kläder håller kvar kemikalien mot huden – klipp upp, dra inte över ansiktet.</li>
+        <li>Badda/torka av överskottet med torrt papper eller trasa, 2–3 sekunder. Badda – gnugga inte in ämnet i huden.</li>
+        <li>Spola omedelbart och rikligt därefter, minst 15 minuter. Lut och andra baser tränger djupt och kan behöva 30–60 minuters spolning, eller amfoter sköljlösning (t.ex. Diphoterine) om anläggningen har det.</li>
+      </ol>
+      <div class="callout warn">
+        <b>Undantag: ögon.</b> Torrsanera aldrig ögon – spola direkt med vatten, utan fördröjning.
+      </div>
+      <div class="callout info">
+        <b>Därför fungerar övningen med olja på armen som påminnelse</b>
+        Den yta som torkades av hade minst kvar – trots att den inte spolades alls. Enbart vatten utan tvål eller mekanisk bearbetning är ofta sämst på fettlösliga ämnen.
+        <div class="chem-arm">
+          <svg viewBox="0 0 340 150" role="img" aria-label="Skiss av underarm med tre testade ytor: avtorkat, endast sköljt med vatten, tvättat med tvål och vatten">
+            <rect x="10" y="55" width="320" height="50" rx="25" fill="var(--surface-2)" stroke="var(--border)" stroke-width="2"/>
+            <circle cx="80" cy="80" r="24" fill="none" stroke="var(--navy)" stroke-width="3"/>
+            <text x="80" y="87" text-anchor="middle" font-size="20" font-weight="700" fill="var(--navy-ink, var(--navy))">1</text>
+            <circle cx="170" cy="80" r="24" fill="none" stroke="var(--teal)" stroke-width="3"/>
+            <text x="170" y="87" text-anchor="middle" font-size="20" font-weight="700" fill="var(--teal-ink, var(--teal))">2</text>
+            <circle cx="260" cy="80" r="24" fill="none" stroke="var(--gold)" stroke-width="3"/>
+            <text x="260" y="87" text-anchor="middle" font-size="20" font-weight="700" fill="var(--gold-ink, var(--gold))">3</text>
+          </svg>
+        </div>
+        <ul class="chem-legend">
+          <li><span class="dot" style="background:var(--navy)"></span><span><b>1. Torkades av</b> – torrt material, inget vatten alls.</span></li>
+          <li><span class="dot" style="background:var(--teal)"></span><span><b>2. Sköljdes endast med vatten</b> – ingen tvål, ingen avtorkning.</span></li>
+          <li><span class="dot" style="background:var(--gold)"></span><span><b>3. Tvättades med tvål och vatten</b> – fullständig sanering.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">Akutguide Södra Cell Mörrum · Region Blekinge, Utbildningsuppdraget</footer>
+</main>
+
+<script>
+(function(){
+  var views = ['home','blodning','luftvag','hlr','kemi'];
+  function render(){
+    var h = (location.hash || '#').slice(1);
+    if (views.indexOf(h) === -1) h = 'home';
+    views.forEach(function(v){
+      var el = document.getElementById('view-' + v);
+      if (el) el.hidden = (v !== h);
+    });
+    window.scrollTo(0,0);
+  }
+  window.go = function(name){ location.hash = name ? '#' + name : '#'; };
+  window.addEventListener('hashchange', render);
+  render();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
